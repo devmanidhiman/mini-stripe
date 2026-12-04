@@ -20,4 +20,17 @@ public class MoneyTests
         Assert.All(properties, item => Assert.Null(item.SetMethod));
     }
 
+    [Fact]
+    public void Constructor_NegativeAmount_ThrowsArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() => new Money(-0.01m, "usd"));
+    }
+
+    [Fact]
+    public void Constructor_ZeroAmount_IsValid()
+    {
+        var money = new Money(0m, "usd");
+        Assert.Equal(0m, money.Amount);
+    }
+
 }
