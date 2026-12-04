@@ -33,4 +33,21 @@ public class MoneyTests
         Assert.Equal(0m, money.Amount);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Constructor_NullOrWhitespaceCurrency_ThrowsArgumentException(string? currency)
+    {
+        Assert.Throws<ArgumentException>(() => new Money(1m, currency!));
+    }
+
+    [Fact]
+    public void Constructor_ValidInput_KeepsAmountAndUppercasesCurrency()
+    {
+        var money = new Money(10.50m, "usd");
+        Assert.Equal(10.50m, money.Amount);
+        Assert.Equal("USD", money.Currency);
+    }
+
 }
