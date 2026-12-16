@@ -98,6 +98,27 @@ Rate limiting, fraud detection hooks, reporting and analytics endpoints, multi-c
 
 ---
 
+## Testing
+
+Domain rules are covered by unit tests in `tests/MiniStripe.Domain.Tests`. They have no database or external dependencies and run in about a second.
+
+### What's covered
+- **`Money`**: rejects negative amounts and missing currencies, uppercases the currency, and has no setters (it is an immutable value object).
+- **`PaymentIntent`**: every action (`Confirm`, `Fail`, `Cancel`) on a completed, failed or cancelled payment throws, and leaves the status unchanged.
+
+### Running the tests
+```bash
+make test        # or: dotnet test MiniStripe.sln
+```
+`make` isn't installed on Windows by default (`winget install ezwinports.make`).
+
+### Why xUnit
+- **Isolation by default.** xUnit creates a new instance of the test class for every test, so no state can leak between tests.
+- **Plain C# setup.** Shared setup goes in the constructor rather than `[SetUp]`-style attributes.
+- **The .NET convention.** It's the framework used across the .NET open-source ecosystem, including the .NET runtime and ASP.NET Core repositories.
+
+Uses xUnit v2, the default from the `dotnet new xunit` template. v3 brings no difference to how these tests are written, so migrating is deferred.
+
 ## Running Locally
 
 _Coming soon — Docker setup in progress._
