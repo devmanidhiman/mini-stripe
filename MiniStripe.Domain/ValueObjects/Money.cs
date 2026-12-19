@@ -13,7 +13,7 @@ public class Money
         if (string.IsNullOrWhiteSpace(currency))
             throw new ArgumentException("Please specify the currency");
         Amount = amount;
-        Currency = currency.ToUpper();
+        Currency = currency.ToUpperInvariant();
     }
 
     public bool Equals (Money other)
