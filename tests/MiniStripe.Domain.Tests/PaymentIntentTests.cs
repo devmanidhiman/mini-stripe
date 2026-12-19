@@ -1,6 +1,7 @@
 using MiniStripe.Domain.Entities;
 using MiniStripe.Domain.Enums;
 using MiniStripe.Domain.ValueObjects;
+using System.Reflection;
 
 namespace MiniStripe.Domain.Tests;
 
@@ -52,5 +53,22 @@ public class PaymentIntentTests
         
         Assert.Throws<InvalidOperationException>(() => Attempt(intent, action));
         Assert.Equal(startingStatus, intent.Status);
+    }
+
+    // PaymentIntent is an entity: its state changes only through its own methods
+    // (Confirm, Fail, Cancel). So no property may have a public setter. `init` or
+    // `set` would let callers bypass those methods. `private set` is allowed,
+    // because the methods need it (Status, CompletedAt).
+
+    [Fact]
+    public void AllProperties_HaveNoPublicSetter()
+    {
+        var paymentIntentType = typeof(PaymentIntent);
+        var properties = paymentIntentType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+        
+        Assert.NotEmpty(properties);
+        Assert.All(properties, p => 
+            Assert.True(p.SetMethod is null || !p.SetMethod.IsPublic, 
+                $"{p.Name} has a public setter"));
     }
 }
