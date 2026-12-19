@@ -1,5 +1,4 @@
 using System.Reflection;
-using MiniStripe.Domain.Enums;
 using MiniStripe.Domain.ValueObjects;
 
 namespace MiniStripe.Domain.Tests;

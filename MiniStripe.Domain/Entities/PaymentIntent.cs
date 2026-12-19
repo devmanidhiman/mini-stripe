@@ -5,12 +5,12 @@ namespace MiniStripe.Domain.Entities;
 
 public class PaymentIntent
 {
-    public Guid Id {get; init;}
-    public Money Amount {get; init;}
+    public Guid Id {get;}
+    public Money Amount {get;}
     public PaymentStatus Status {get; private set;}
-    public Guid MerchantId {get; init;}
-    public Guid CustomerId {get; init;}
-    public DateTime CreatedAt {get; init;}
+    public Guid MerchantId {get;}
+    public Guid CustomerId {get;}
+    public DateTime CreatedAt {get;}
     public DateTime? CompletedAt {get; private set;}
 
     public PaymentIntent(Money amount, Guid merchantId, Guid customerId)
