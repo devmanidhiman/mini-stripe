@@ -1,5 +1,6 @@
 using System.Reflection;
 using MiniStripe.Domain.ValueObjects;
+using System.Globalization;
 
 namespace MiniStripe.Domain.Tests;
 
@@ -48,6 +49,29 @@ public class MoneyTests
         var money = new Money(10.50m, "usd");
         Assert.Equal(10.50m, money.Amount);
         Assert.Equal("USD", money.Currency);
+    }
+
+    // Currency codes must uppercase identically on every machine. Under Turkish
+    // culture, ToUpper() turns "i" into "İ", so "inr" would become "İNR".
+    // Money must use invariant rules so the result is always "INR".
+
+    [Fact]
+    public void Constructor_UnderTurkishCulture_UppercasesCurrencyInvariantly()
+    {
+
+        var original = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+            var money = new Money(1000m, "inr");
+            Assert.Equal("INR", money.Currency);
+
+            
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 
 }
