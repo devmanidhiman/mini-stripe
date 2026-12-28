@@ -2,6 +2,7 @@ using MiniStripe.Domain.Entities;
 using MiniStripe.Domain.Enums;
 using MiniStripe.Domain.ValueObjects;
 using System.Reflection;
+using System.Reflection.Metadata;
 
 namespace MiniStripe.Domain.Tests;
 
@@ -25,6 +26,7 @@ public class PaymentIntentTests
         var paymentIntent = new PaymentIntent(new Money(100m, "USD"), Guid.NewGuid(), Guid.NewGuid());
         switch (status)
         {
+            case PaymentStatus.Pending: break;                          // a new intent is already Pending
             case PaymentStatus.Completed: paymentIntent.Confirm(); break;
             case PaymentStatus.Failed: paymentIntent.Fail(); break;
             case PaymentStatus.Cancelled: paymentIntent.Cancel(); break;
@@ -70,5 +72,34 @@ public class PaymentIntentTests
         Assert.All(properties, p => 
             Assert.True(p.SetMethod is null || !p.SetMethod.IsPublic, 
                 $"{p.Name} has a public setter"));
+    }
+
+
+    [Fact]
+    public void Constructor_NewIntent_IsPendingWithNoCompletedAt()
+    {
+        var intent = new PaymentIntent(new Money(100m, "USD"), Guid.NewGuid(), Guid.NewGuid());
+
+        Assert.Equal(PaymentStatus.Pending, intent.Status);
+        Assert.Null(intent.CompletedAt);
+    }
+
+    public static TheoryData<string, PaymentStatus> PendingTransitions => new TheoryData<string, PaymentStatus>()
+    {
+        {nameof(PaymentIntent.Confirm), PaymentStatus.Completed},
+        {nameof(PaymentIntent.Fail), PaymentStatus.Failed},
+        {nameof(PaymentIntent.Cancel), PaymentStatus.Cancelled}
+
+    };
+
+    [Theory]
+    [MemberData(nameof(PendingTransitions))]
+    public void Action_FromPending_MovesToExpectedStatus(string action, PaymentStatus expected)
+    {
+        var intent = CreateIntentIn(PaymentStatus.Pending);
+        Attempt(intent, action);
+
+        Assert.Equal(expected, intent.Status);
+        Assert.NotNull(intent.CompletedAt);
     }
 }
